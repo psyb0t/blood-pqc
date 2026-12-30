@@ -1,4 +1,4 @@
-namespace pqc
+namespace blood_pqc
 
 priv fn assert_kem_roundtrip(set: Kem) needs { OpenSsl } fails { Error } {
     let sizes = set.sizes()

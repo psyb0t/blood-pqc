@@ -1,4 +1,4 @@
-namespace pqc
+namespace blood_pqc
 
 priv fn assert_kem_keygen(set: Kem, seed: str, public_digest: str, private_digest: str)
     needs { OpenSsl } fails { Error, std.Malformed } {

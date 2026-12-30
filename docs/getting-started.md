@@ -29,7 +29,7 @@ blood build demo.main -o ./pqc-demo
 ./pqc-demo
 ```
 
-The example provides `pqc.OpenSsl` at the application boundary. Helpers deeper in your code declare `needs { pqc.OpenSsl }` and receive the service through that boundary.
+The example provides `blood_pqc.OpenSsl` at the application boundary. Helpers deeper in your code declare `needs { blood_pqc.OpenSsl }` and receive the service through that boundary.
 
 ## Use a checkout in a workspace
 
@@ -47,5 +47,5 @@ The repository's `make build` creates a clean workspace using this arrangement, 
 | --- | --- |
 | OpenSSL headers are missing or the compiler says it requires OpenSSL 3.5 | Verify the Clang driver resolves development headers from your intended OpenSSL installation. Set `BLOOD_CC` to that driver when it is outside the default search paths. |
 | Undefined EVP symbols or an older library loads at runtime | Check the linker's `libcrypto` search path and the runtime loader. Headers and linked library must come from the intended installation. `LIBRARY_PATH` can set the build-time library directory on Linux. |
-| The compiler refuses FFI | Verify the dependency grant and that the consumer provides `pqc.OpenSsl` at an authorized boundary. |
+| The compiler refuses FFI | Verify the dependency grant and that the consumer provides `blood_pqc.OpenSsl` at an authorized boundary. |
 | A package fails after a Blood upgrade | Confirm the compiler version listed by that package release and rerun the native consumer example. |

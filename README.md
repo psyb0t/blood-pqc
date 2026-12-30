@@ -23,14 +23,14 @@ Use [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28), Cla
 blood pkg add github:psyb0t/blood-pqc@v0.1.1 --path blood_pqc --allow-ffi
 ```
 
-The manifest name is `blood_pqc`, the namespace is `pqc`, and the service to provide is `pqc.OpenSsl`. The package needs FFI approval to call OpenSSL in the host process. The [quick start](https://psyb0t.github.io/blood-pqc/getting-started/) shows the complete setup and a local workspace alternative.
+The manifest name is `blood_pqc`, the namespace is `blood_pqc`, and the service to provide is `blood_pqc.OpenSsl`. The package needs FFI approval to call OpenSSL in the host process. The [quick start](https://psyb0t.github.io/blood-pqc/getting-started/) shows the complete setup and a local workspace alternative.
 
 ## Choose an API
 
 | Use case | Blood API | Parameter sets |
 | --- | --- | --- |
-| Agree on a shared secret | `pqc.Kem` | 512, 768, 1024 |
-| Sign and verify a message | `pqc.Dsa` | 44, 65, 87 |
+| Agree on a shared secret | `blood_pqc.Kem` | 512, 768, 1024 |
+| Sign and verify a message | `blood_pqc.Dsa` | 44, 65, 87 |
 
 Each set's `sizes()` method returns its exact buffer lengths. For an application, start with the [consumer example](examples/kem.blood) and the [API reference](https://psyb0t.github.io/blood-pqc/api/). Agents can read [the skill](.agents/skills/blood-pqc/SKILL.md) before integrating the library.
 

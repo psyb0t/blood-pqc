@@ -1,4 +1,4 @@
-namespace pqc
+namespace blood_pqc
 
 /// Native OpenSSL operations. Provide this service at the application or test boundary.
 pub extern service OpenSsl {

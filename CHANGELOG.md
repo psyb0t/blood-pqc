@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Isolate the Blood package in `blood_pqc/` so Git installs can select a tree without repository-level symlinks. Use `--path blood_pqc`. This replaces the Git install instructions for v0.1.0.
+- Isolate the Blood package in `blood_pqc/` so Git installs can select a tree without repository-level symlinks. Use `--path blood_pqc` and the matching `blood_pqc` namespace. This replaces the Git install instructions for v0.1.0.
 
 ## [0.1.0] - 2026-12-30
 
