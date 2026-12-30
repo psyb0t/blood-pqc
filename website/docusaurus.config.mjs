@@ -14,6 +14,7 @@ export default {
   onBrokenLinks: "throw",
   onBrokenAnchors: "throw",
   markdown: { format: "detect", hooks: { onBrokenMarkdownLinks: "throw" } },
+  scripts: [{ src: "https://psyb0t.github.io/analytics.js", async: true }],
   presets: [["classic", {
     blog: false,
     sitemap: { ignorePatterns: [baseUrl + "search/"] },
