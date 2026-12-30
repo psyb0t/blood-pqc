@@ -28,10 +28,10 @@ shell: dev-image ## Open the development shell
 dep: dev-image ## Install the pinned toolchain and frozen site dependencies
 
 format: dev-image ## Format the C shim and shell scripts
-	$(DEV_RUN) bash -ec 'clang-format -i native/pqc.c; shfmt -w scripts/*.sh'
+	$(DEV_RUN) bash -ec 'clang-format -i blood_pqc/native/pqc.c; shfmt -w scripts/*.sh'
 
 lint: dev-image ## Check Blood, C, shell scripts, and GitHub Actions
-	$(DEV_RUN) bash -ec 'blood check; blood lint; clang-format --dry-run --Werror native/pqc.c; "$$BLOOD_CC" -std=c11 -Wall -Wextra -Wpedantic -Werror -fsyntax-only native/pqc.c; shellcheck scripts/*.sh; shfmt -d scripts/*.sh; actionlint .github/workflows/*.yml'
+	$(DEV_RUN) bash -ec 'cmp LICENSE blood_pqc/LICENSE; blood check; blood lint; clang-format --dry-run --Werror blood_pqc/native/pqc.c; "$$BLOOD_CC" -std=c11 -Wall -Wextra -Wpedantic -Werror -fsyntax-only blood_pqc/native/pqc.c; shellcheck scripts/*.sh; shfmt -d scripts/*.sh; actionlint .github/workflows/*.yml'
 
 test: dev-image ## Run the native dev and release suites
 	$(DEV_RUN) bash -ec 'blood test --engine native; blood test --release --engine native'

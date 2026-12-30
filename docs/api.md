@@ -3,7 +3,7 @@ title: API reference
 description: Exact ML-KEM and ML-DSA byte sizes, Blood signatures, failure variants, and buffer ownership.
 ---
 
-The [Blood declarations](https://github.com/psyb0t/blood-pqc/blob/main/src/pqc.blood) use the namespace `pqc`. The application provides `pqc.OpenSsl`. Calls that use it declare `needs { pqc.OpenSsl }` and propagate `pqc.Error` with `?`.
+The [Blood declarations](https://github.com/psyb0t/blood-pqc/blob/main/blood_pqc/src/pqc.blood) use the namespace `pqc`. The application provides `pqc.OpenSsl`. Calls that use it declare `needs { pqc.OpenSsl }` and propagate `pqc.Error` with `?`.
 
 ## ML-KEM
 

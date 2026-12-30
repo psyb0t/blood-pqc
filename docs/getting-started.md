@@ -7,15 +7,15 @@ Install [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28),
 
 ## Add a tagged dependency
 
-Install the [v0.1.0 release](https://github.com/psyb0t/blood-pqc/releases/tag/v0.1.0) from a new application directory. In an existing project, run only the dependency command from the directory containing its manifest.
+Install the [v0.1.1 release](https://github.com/psyb0t/blood-pqc/releases/tag/v0.1.1) from a new application directory. In an existing project, run only the dependency command from the directory containing its manifest.
 
 ```sh
 blood new demo
 cd demo
-blood pkg add github:psyb0t/blood-pqc@v0.1.0 --allow-ffi
+blood pkg add github:psyb0t/blood-pqc@v0.1.1 --path blood_pqc --allow-ffi
 ```
 
-The dependency's manifest name is `blood_pqc`. Keep the resolved `package.lock` with the consumer's manifest. Review the dependency and the linked OpenSSL library before applying the foreign function interface (FFI) grant.
+The `--path blood_pqc` option selects the library directory and its manifest name. Keep the resolved `package.lock` with the consumer's manifest. Review the dependency and the linked OpenSSL library before applying the foreign function interface (FFI) grant.
 
 ## Run the example
 
@@ -33,7 +33,7 @@ The example provides `pqc.OpenSsl` at the application boundary. Helpers deeper i
 
 ## Use a checkout in a workspace
 
-List the library and the consumer as members in `workspace.blood`. Add this dependency to the consumer's `deps` array:
+List the library directory `blood_pqc/` and the consumer as members in `workspace.blood`. Add this dependency to the consumer's `deps` array:
 
 ```blood
 Dep { name: "blood_pqc", allow_ffi: true }

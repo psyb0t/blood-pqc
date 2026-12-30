@@ -24,7 +24,7 @@ The Blood binding has no independent audit or FIPS module validation. The tests 
 - Verification of signatures made by OpenSSL through Python's cryptography binding.
 - Random key generation, encapsulation, hedged signing, invalid lengths, modified ciphertexts, invalid encapsulation keys, and mismatched messages and contexts.
 
-The [fixture source](https://github.com/psyb0t/blood-pqc/blob/main/src/parity_tests.blood) identifies each selected ACVP test case by its ID. NIST inputs came from [ACVP Server at revision c719d09](https://github.com/usnistgov/ACVP-Server/tree/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files), using FIPS203 key generation, FIPS203-tr1 decapsulation, and FIPS204 key generation and external pure signature verification. The OpenSSL and Go inputs were drawn from the [MQL5 PostQuantumCrypto example](https://www.mql5.com/en/code/80561). The deterministic signatures were independently regenerated using Go 1.27.2.
+The [fixture source](https://github.com/psyb0t/blood-pqc/blob/main/blood_pqc/src/parity_tests.blood) identifies each selected ACVP test case by its ID. NIST inputs came from [ACVP Server at revision c719d09](https://github.com/usnistgov/ACVP-Server/tree/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files), using FIPS203 key generation, FIPS203-tr1 decapsulation, and FIPS204 key generation and external pure signature verification. The OpenSSL and Go inputs were drawn from the [MQL5 PostQuantumCrypto example](https://www.mql5.com/en/code/80561). The deterministic signatures were independently regenerated using Go 1.27.2.
 
 ## Report a security issue
 

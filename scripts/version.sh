@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-readonly manifest=package.blood
+readonly manifest=blood_pqc/package.blood
 readonly field='^[[:blank:]]*version: "([^"]+)"$'
 readonly format='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 

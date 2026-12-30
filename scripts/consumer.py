@@ -18,8 +18,8 @@ def main() -> None:
         library.mkdir()
         consumer.mkdir()
         for directory in ("src", "native"):
-            shutil.copytree(ROOT / directory, library / directory)
-        shutil.copyfile(ROOT / "package.blood", library / "package.blood")
+            shutil.copytree(ROOT / "blood_pqc" / directory, library / directory)
+        shutil.copyfile(ROOT / "blood_pqc/package.blood", library / "package.blood")
         shutil.copyfile(ROOT / "examples/kem.blood", consumer / "main.blood")
         (workspace / "workspace.blood").write_text(
             'Workspace { members: ["consumer", "library"] }\n'

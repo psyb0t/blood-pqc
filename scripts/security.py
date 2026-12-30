@@ -27,7 +27,7 @@ if __name__ == "__main__":
     subprocess.run(
         [
             "/opt/blood-pqc/bin/clang", "--analyze", "-Werror",
-            "-Xanalyzer", "-analyzer-output=text", "native/pqc.c",
+            "-Xanalyzer", "-analyzer-output=text", "blood_pqc/native/pqc.c",
         ],
         cwd=ROOT,
         check=True,

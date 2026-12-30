@@ -23,11 +23,11 @@ make docs-build
 
 ## Documentation
 
-Keep API descriptions with the authored pages. The [Blood implementation](https://github.com/psyb0t/blood-pqc/blob/main/src/pqc.blood) defines the public interface. Update the [example](https://github.com/psyb0t/blood-pqc/blob/main/examples/kem.blood) when behavior changes. The docs builder includes that example in the browser page and full text export. It generates `llms.txt` as a short index and `llms-full.txt` as the complete documentation from the same pages.
+Keep API descriptions with the authored pages. The [Blood implementation](https://github.com/psyb0t/blood-pqc/blob/main/blood_pqc/src/pqc.blood) defines the public interface. Update the [example](https://github.com/psyb0t/blood-pqc/blob/main/examples/kem.blood) when behavior changes. The docs builder includes that example in the browser page and full text export. It generates `llms.txt` as a short index and `llms-full.txt` as the complete documentation from the same pages.
 
 ## Releases
 
-`package.blood` holds the package version. `make version` prints it and `make version V=X.Y.Z` changes it. Before 1.0, compatible fixes increment the patch number and incompatible changes increment the minor number. Record compatibility changes in the [changelog](https://github.com/psyb0t/blood-pqc/blob/main/CHANGELOG.md).
+`blood_pqc/package.blood` holds the package version. `make version` prints it and `make version V=X.Y.Z` changes it. Before 1.0, compatible fixes increment the patch number and incompatible changes increment the minor number. Record compatibility changes in the [changelog](https://github.com/psyb0t/blood-pqc/blob/main/CHANGELOG.md).
 
 The [pipeline](https://github.com/psyb0t/blood-pqc/blob/main/.github/workflows/pipeline.yml) runs the Make checks on branch pushes, pull requests, scheduled runs, and manual runs. A release tag checks its version and waits for a successful push pipeline for the same commit on the default branch. The tag then creates the GitHub release and publishes the ClawHub skill. The tag does not rebuild or retest. The [documentation workflow](https://github.com/psyb0t/blood-pqc/blob/main/.github/workflows/docs.yml) builds on pull requests and publishes GitHub Pages from the default branch.
 
