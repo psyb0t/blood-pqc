@@ -20,10 +20,10 @@ Post-quantum key encapsulation and signatures for Blood using OpenSSL. Agree on 
 Use [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28), Clang, and OpenSSL 3.5 or later with headers and `libcrypto`. From your Blood application directory:
 
 ```sh
-blood pkg add github:psyb0t/blood-pqc@RELEASE_TAG --allow-ffi
+blood pkg add github:psyb0t/blood-pqc@v0.1.0 --allow-ffi
 ```
 
-Replace `RELEASE_TAG` with a [published GitHub tag](https://github.com/psyb0t/blood-pqc/releases), including its leading `v`. The manifest name is `blood_pqc`, the namespace is `pqc`, and the service to provide is `pqc.OpenSsl`. The package needs FFI approval to call OpenSSL in the host process. The [quick start](https://psyb0t.github.io/blood-pqc/getting-started/) shows the complete setup and a local workspace alternative.
+The manifest name is `blood_pqc`, the namespace is `pqc`, and the service to provide is `pqc.OpenSsl`. The package needs FFI approval to call OpenSSL in the host process. The [quick start](https://psyb0t.github.io/blood-pqc/getting-started/) shows the complete setup and a local workspace alternative.
 
 ## Choose an API
 

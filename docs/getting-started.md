@@ -7,15 +7,15 @@ Install [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28),
 
 ## Add a tagged dependency
 
-Choose a tag from [GitHub Releases](https://github.com/psyb0t/blood-pqc/releases), then run these commands from a new application directory. In an existing project, run only the dependency command from the directory containing its manifest.
+Install the [v0.1.0 release](https://github.com/psyb0t/blood-pqc/releases/tag/v0.1.0) from a new application directory. In an existing project, run only the dependency command from the directory containing its manifest.
 
 ```sh
 blood new demo
 cd demo
-blood pkg add github:psyb0t/blood-pqc@RELEASE_TAG --allow-ffi
+blood pkg add github:psyb0t/blood-pqc@v0.1.0 --allow-ffi
 ```
 
-Replace `RELEASE_TAG` with the full tag, including `v`. The dependency's manifest name is `blood_pqc`. Keep the resolved `package.lock` with the consumer's manifest. Review the dependency and the linked OpenSSL library before applying the foreign function interface (FFI) grant.
+The dependency's manifest name is `blood_pqc`. Keep the resolved `package.lock` with the consumer's manifest. Review the dependency and the linked OpenSSL library before applying the foreign function interface (FFI) grant.
 
 ## Run the example
 
