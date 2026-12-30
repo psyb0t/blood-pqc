@@ -1,0 +1,59 @@
+namespace pqc
+
+priv fn assert_kem_roundtrip(set: Kem) needs { OpenSsl } fails { Error } {
+    let sizes = set.sizes()
+    let public_key = Vec.filled<u8>(sizes.public_key, 0)
+    let private_key = Vec.filled<u8>(sizes.private_key, 0)
+    let ciphertext = Vec.filled<u8>(sizes.ciphertext, 0)
+    let sent = Vec.filled<u8>(SHARED_SECRET_BYTES, 0)
+    let received = Vec.filled<u8>(SHARED_SECRET_BYTES, 0)
+    set.keypair(mut public_key.slice_mut(0, sizes.public_key), mut private_key.slice_mut(0, sizes.private_key))?
+    set.encapsulate(public_key, mut ciphertext.slice_mut(0, sizes.ciphertext), mut sent.slice_mut(0, SHARED_SECRET_BYTES))?
+    set.decapsulate(private_key, ciphertext, mut received.slice_mut(0, SHARED_SECRET_BYTES))?
+    assert sent == received
+
+    ciphertext[0] ^= 1
+    set.decapsulate(private_key, ciphertext, mut received.slice_mut(0, SHARED_SECRET_BYTES))?
+    assert sent != received
+    assert (try set.decapsulate(private_key, [], mut received.slice_mut(0, SHARED_SECRET_BYTES))).is_err()
+    assert (try set.keypair_from_seed([], mut public_key.slice_mut(0, sizes.public_key), mut private_key.slice_mut(0, sizes.private_key))).is_err()
+
+    public_key[0] = 255
+    public_key[1] = 255
+    assert (try set.encapsulate(public_key, mut ciphertext.slice_mut(0, sizes.ciphertext), mut sent.slice_mut(0, SHARED_SECRET_BYTES))).is_err()
+}
+
+priv fn assert_dsa_roundtrip(set: Dsa) needs { OpenSsl } fails { Error } {
+    let sizes = set.sizes()
+    let public_key = Vec.filled<u8>(sizes.public_key, 0)
+    let private_key = Vec.filled<u8>(sizes.private_key, 0)
+    let signature = Vec.filled<u8>(sizes.signature, 0)
+    let message: [u8; 1] = [42]
+    let context = Vec.filled<u8>(MAX_CONTEXT_BYTES, 0)
+
+    set.keypair(mut public_key.slice_mut(0, sizes.public_key), mut private_key.slice_mut(0, sizes.private_key))?
+    set.sign(private_key, message, context, .Hedged, mut signature.slice_mut(0, sizes.signature))?
+    assert set.verify(public_key, message, context, signature)?
+    assert !set.verify(public_key, [], context, signature)?
+    assert !set.verify(public_key, message, [], signature)?
+    assert !set.verify(public_key, message, context, [])?
+    assert (try set.verify(public_key, message, Vec.filled<u8>(MAX_CONTEXT_BYTES + 1, 0), signature)).is_err()
+    signature[0] ^= 1
+    assert !set.verify(public_key, message, context, signature)?
+}
+
+test "all ML-KEM sizes round trip and reject invalid inputs" {
+    provide { OpenSsl } {
+        assert_kem_roundtrip(.Level512)?
+        assert_kem_roundtrip(.Level768)?
+        assert_kem_roundtrip(.Level1024)?
+    }
+}
+
+test "all ML-DSA sizes sign and verify with a maximum length context" {
+    provide { OpenSsl } {
+        assert_dsa_roundtrip(.Level44)?
+        assert_dsa_roundtrip(.Level65)?
+        assert_dsa_roundtrip(.Level87)?
+    }
+}

@@ -1,0 +1,14 @@
+.research_files/
+.build/
+.blood/
+.env
+.env.*
+website/build/
+website/.docusaurus/
+website/node_modules/
+git-update.sh*
+sec.sarif
+*.local.json
+.pnpm-store/
+__pycache__/
+.testing/

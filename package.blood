@@ -1,0 +1,16 @@
+Package {
+    name: "blood_pqc"
+    version: "0.1.0"
+    src: "src"
+    caps: []
+    ffi: Ffi {
+        symbols: [
+            "blood_pqc_keypair", "blood_pqc_encapsulate", "blood_pqc_decapsulate",
+            "blood_pqc_sign", "blood_pqc_verify"
+        ]
+        common: Link {
+            c_sources: ["native/pqc.c"]
+            libs: ["crypto"]
+        }
+    }
+}

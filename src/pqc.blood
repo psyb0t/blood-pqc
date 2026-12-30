@@ -1,0 +1,157 @@
+namespace pqc
+
+/// Native OpenSSL operations. Provide this service at the application or test boundary.
+pub extern service OpenSsl {
+    fn keypair(
+        set: u32, seed: [u8], mut public_key: [u8], mut private_key: [u8]
+    ) -> i32 = "blood_pqc_keypair"
+    fn encapsulate(
+        set: u32, public_key: [u8], mut ciphertext: [u8], mut secret: [u8]
+    ) -> i32 = "blood_pqc_encapsulate"
+    fn decapsulate(
+        set: u32, private_key: [u8], ciphertext: [u8], mut secret: [u8]
+    ) -> i32 = "blood_pqc_decapsulate"
+    fn sign(
+        set: u32, private_key: [u8], message: [u8], context: [u8],
+        deterministic: u8, mut signature: [u8]
+    ) -> i32 = "blood_pqc_sign"
+    fn verify(
+        set: u32, public_key: [u8], message: [u8], context: [u8], signature: [u8]
+    ) -> i32 = "blood_pqc_verify"
+}
+
+@derive(Copy)
+pub enum Error {
+    InvalidLength
+    InvalidKey
+    Backend
+}
+
+priv const OK: i32 = 0
+priv const INVALID_LENGTH: i32 = 1
+priv const INVALID_KEY: i32 = 2
+priv const INVALID_SIGNATURE: i32 = 4
+
+priv fn require_success(status: i32) fails { Error } {
+    match status {
+        OK => (),
+        INVALID_LENGTH => fail .InvalidLength,
+        INVALID_KEY => fail .InvalidKey,
+        _ => fail .Backend,
+    }
+}
+
+pub const KEM_SEED_BYTES: u64 = 64
+pub const DSA_SEED_BYTES: u64 = 32
+pub const SHARED_SECRET_BYTES: u64 = 32
+pub const MAX_CONTEXT_BYTES: u64 = 255
+
+@derive(Copy)
+pub enum Kem { Level512, Level768, Level1024 }
+
+@derive(Copy)
+pub enum Dsa { Level44, Level65, Level87 }
+
+@derive(Copy)
+pub struct KemSizes {
+    pub public_key: u64
+    pub private_key: u64
+    pub ciphertext: u64
+}
+
+@derive(Copy)
+pub struct DsaSizes {
+    pub public_key: u64
+    pub private_key: u64
+    pub signature: u64
+}
+
+pub fn Kem.sizes(set: Kem) -> KemSizes {
+    match set {
+        .Level512 => KemSizes { public_key: 800, private_key: 1632, ciphertext: 768 },
+        .Level768 => KemSizes { public_key: 1184, private_key: 2400, ciphertext: 1088 },
+        .Level1024 => KemSizes { public_key: 1568, private_key: 3168, ciphertext: 1568 },
+    }
+}
+
+pub fn Dsa.sizes(set: Dsa) -> DsaSizes {
+    match set {
+        .Level44 => DsaSizes { public_key: 1312, private_key: 2560, signature: 2420 },
+        .Level65 => DsaSizes { public_key: 1952, private_key: 4032, signature: 3309 },
+        .Level87 => DsaSizes { public_key: 2592, private_key: 4896, signature: 4627 },
+    }
+}
+
+priv fn kem_id(set: Kem) -> u32 {
+    match set { .Level512 => 512, .Level768 => 768, .Level1024 => 1024 }
+}
+
+priv fn dsa_id(set: Dsa) -> u32 {
+    match set { .Level44 => 44, .Level65 => 65, .Level87 => 87 }
+}
+
+/// Generates raw FIPS 203 encapsulation and decapsulation keys with OpenSSL's RNG.
+pub fn Kem.keypair(
+    set: Kem, mut public_key: [u8], mut private_key: [u8]
+) needs { OpenSsl } fails { Error } {
+    require_success(OpenSsl.keypair(kem_id(set), [], mut public_key, mut private_key))?
+}
+
+/// Recreates raw FIPS 203 keys from the secret 64-byte d || z seed.
+pub fn Kem.keypair_from_seed(
+    set: Kem, seed: [u8], mut public_key: [u8], mut private_key: [u8]
+) needs { OpenSsl } fails { Error } {
+    if seed.len() != KEM_SEED_BYTES { fail .InvalidLength }
+    require_success(OpenSsl.keypair(kem_id(set), seed, mut public_key, mut private_key))?
+}
+
+/// Generates a ciphertext and a 32-byte shared secret with OpenSSL's RNG.
+pub fn Kem.encapsulate(
+    set: Kem, public_key: [u8], mut ciphertext: [u8], mut secret: [u8]
+) needs { OpenSsl } fails { Error } {
+    require_success(OpenSsl.encapsulate(kem_id(set), public_key, mut ciphertext, mut secret))?
+}
+
+/// Returns the FIPS 203 shared secret, including implicit rejection for invalid ciphertexts of the right size.
+pub fn Kem.decapsulate(
+    set: Kem, private_key: [u8], ciphertext: [u8], mut secret: [u8]
+) needs { OpenSsl } fails { Error } {
+    require_success(OpenSsl.decapsulate(kem_id(set), private_key, ciphertext, mut secret))?
+}
+
+/// Generates raw FIPS 204 verification and signing keys with OpenSSL's RNG.
+pub fn Dsa.keypair(
+    set: Dsa, mut public_key: [u8], mut private_key: [u8]
+) needs { OpenSsl } fails { Error } {
+    require_success(OpenSsl.keypair(dsa_id(set), [], mut public_key, mut private_key))?
+}
+
+/// Recreates raw FIPS 204 keys from the secret 32-byte seed.
+pub fn Dsa.keypair_from_seed(
+    set: Dsa, seed: [u8], mut public_key: [u8], mut private_key: [u8]
+) needs { OpenSsl } fails { Error } {
+    if seed.len() != DSA_SEED_BYTES { fail .InvalidLength }
+    require_success(OpenSsl.keypair(dsa_id(set), seed, mut public_key, mut private_key))?
+}
+
+@derive(Copy)
+pub enum Signing { Hedged, Deterministic }
+
+/// Signs a message with pure ML-DSA and a context of up to 255 bytes.
+pub fn Dsa.sign(
+    set: Dsa, private_key: [u8], message: [u8], context: [u8],
+    mode: Signing, mut signature: [u8]
+) needs { OpenSsl } fails { Error } {
+    let deterministic: u8 = match mode { .Hedged => 0, .Deterministic => 1 }
+    require_success(OpenSsl.sign(dsa_id(set), private_key, message, context, deterministic, mut signature))?
+}
+
+/// Returns false for a signature that does not verify with the supplied message, context and public key.
+pub fn Dsa.verify(
+    set: Dsa, public_key: [u8], message: [u8], context: [u8], signature: [u8]
+) -> bool needs { OpenSsl } fails { Error } {
+    let status = OpenSsl.verify(dsa_id(set), public_key, message, context, signature)
+    if status == INVALID_SIGNATURE { return false }
+    require_success(status)?
+    true
+}

@@ -1,0 +1,34 @@
+FROM node:24.21.0-trixie-slim@sha256:173f125896c3b47ddf056734c7ea789d04595a6a08769a8f78e0df642781fb66 AS tools
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates clang clang-format curl gcc git libc6-dev make perl python3 shellcheck shfmt \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY scripts/fetch-tools.sh /tmp/fetch-tools.sh
+RUN bash /tmp/fetch-tools.sh \
+ && rm /tmp/fetch-tools.sh \
+ && printf '%s\n' '#!/bin/sh' 'exec /usr/bin/clang -isystem /opt/blood-pqc/openssl/include "$@"' \
+      > /opt/blood-pqc/bin/clang \
+ && chmod 0755 /opt/blood-pqc/bin/clang
+
+ENV PATH="/opt/blood-pqc/blood:/opt/blood-pqc/bin:${PATH}" \
+    BLOOD_CC=/opt/blood-pqc/bin/clang \
+    LIBRARY_PATH=/opt/blood-pqc/openssl/lib \
+    COREPACK_HOME=/tmp/corepack \
+    COREPACK_ENABLE_AUTO_PIN=0
+
+RUN corepack enable
+
+WORKDIR /work
+USER node
+
+FROM tools AS dev
+USER root
+ENV COREPACK_HOME=/opt/corepack
+WORKDIR /opt/docs-deps
+COPY website/package.json website/pnpm-lock.yaml website/pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile --ignore-scripts
+
+WORKDIR /work
+USER node

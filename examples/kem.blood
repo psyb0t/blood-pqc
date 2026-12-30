@@ -1,0 +1,34 @@
+namespace demo
+
+pub fn main() -> u8 fails { pqc.Error } {
+    provide { pqc.OpenSsl } {
+        let set = pqc.Kem.Level768
+        let sizes = set.sizes()
+        let public_key = Vec.filled<u8>(sizes.public_key, 0)
+        let private_key = Vec.filled<u8>(sizes.private_key, 0)
+        let ciphertext = Vec.filled<u8>(sizes.ciphertext, 0)
+        let sent = Vec.filled<u8>(pqc.SHARED_SECRET_BYTES, 0)
+        let received = Vec.filled<u8>(pqc.SHARED_SECRET_BYTES, 0)
+        defer {
+            wipe(mut private_key.slice_mut(0, sizes.private_key))
+            wipe(mut sent.slice_mut(0, pqc.SHARED_SECRET_BYTES))
+            wipe(mut received.slice_mut(0, pqc.SHARED_SECRET_BYTES))
+        }
+        set.keypair(
+            mut public_key.slice_mut(0, sizes.public_key),
+            mut private_key.slice_mut(0, sizes.private_key)
+        )?
+        set.encapsulate(
+            public_key, mut ciphertext.slice_mut(0, sizes.ciphertext),
+            mut sent.slice_mut(0, pqc.SHARED_SECRET_BYTES)
+        )?
+        set.decapsulate(
+            private_key, ciphertext, mut received.slice_mut(0, pqc.SHARED_SECRET_BYTES)
+        )?
+        if std.crypto.ct_eq(sent, received) { 0 } else { 1 }
+    }
+}
+
+priv fn wipe(mut bytes: [u8]) {
+    std.mem.volatile_zero(mut bytes)
+}
